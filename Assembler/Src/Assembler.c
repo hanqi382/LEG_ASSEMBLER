@@ -7,6 +7,12 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdint.h>
+asm_Additional asm_Additional_leg[] = {
+        {"IMMx",0xC0},
+        {"IMM1",0x80},
+        {"IMM2",0x40},
+        {'\0',0x00},
+};
 
 asm_instruction asm_leg[] = {
         {"ADDii", 0xC0, 4},
@@ -48,12 +54,22 @@ asm_instruction asm_leg[] = {
         {"MODii",0xD0,4},
         {"MODxi",0x50,4},
         {"MODix",0x90,4},
+
         {"IF_EQUAL",0x20,4},
         {"IF_NOT_EQUAL",0x21,4},
         {"IF_LESS",0x22,4},
         {"IF_LESS_EQUAL",0x23,4},
         {"IF_GREATER",0x24,4},
-        {"IF_GREATER_EQUAL",0x25,4}
+        {"IF_GREATER_EQUAL",0x25,4},
+        {"IFDELAY",0x26,2},
+        {"SHL",0x11,4},
+        {"SHLii",0xD1,4},
+        {"SHLxi",0x51,4},
+        {"SHLix",0x91,4},
+        {"SHR",0x12,4},
+        {"SHRii",0xD2,4},
+        {"SHRxi",0x52,4},
+        {"SHRix",0x92,4},
 
         //{"MUL", 0x02, 4},
         // 添加更多的指令...
@@ -65,7 +81,7 @@ FILE *fp = NULL;
 char buff[255];
 char op_char[50];
 char ad_op[50];
-
+int asm_Additional_machine=0;
 
 int asm_file()
 {
@@ -88,9 +104,10 @@ int asm_file()
 
 int Additional_instructions(){
     int i=0;
-
+    int id=0;
     while(op_char[i]!=' '){
         if(op_char[i]=='|'){
+            id=1;
             op_char[i]='\0';
             int y=0;
             i++;
@@ -99,12 +116,27 @@ int Additional_instructions(){
                 y++;
                 i++;
             }
-            ad_op[y-1]='\0';
+            ad_op[y]='\0';
             printf("指令扩展：%s,%s\n",op_char,ad_op);
             break;
         }
+        asm_Additional_machine=0;
         i++;
     }
+    if(id!=1){
+        return 0;
+        ad_op[0]='\0';
+    }
+
+
+    int num_instructions = sizeof(asm_Additional_leg) / sizeof(asm_Additional_leg[0]);
+    for (int c=0;c<=num_instructions-1;c++){
+        if(strcmp(ad_op,asm_Additional_leg[c].instruction)==0) {
+            asm_Additional_machine = asm_Additional_leg[c].machine_code;
+            break;
+        }
+    }
+
 }
 
 int asm_file_o()
@@ -176,7 +208,7 @@ uint32_t Compile_HEX(FILE *hex_file){
         int num_instructions = sizeof(asm_leg) / sizeof(asm_leg[0]);
         read();
 
-        //Additional_instructions();
+        Additional_instructions();
 
         if(strcmp(op_char, "END_PROGRAME")==0){
             fclose(hex_file);
@@ -187,7 +219,7 @@ uint32_t Compile_HEX(FILE *hex_file){
             if(strcmp(op_char, asm_leg[i].instruction) == 0)
             {
 
-                machine_leg.op=asm_leg[i].machine_code;
+                machine_leg.op=asm_leg[i].machine_code+asm_Additional_machine;
                 if(asm_leg[i].code_x==4){
                     machine_leg.data_1=address();
                     machine_leg.data_2=address();
@@ -198,7 +230,7 @@ uint32_t Compile_HEX(FILE *hex_file){
                     if(strcmp(asm_leg[i].instruction,"REG_DELAY")==0){
                         split_24bit_to_3x8bit(address(),&machine_leg.data_1,&machine_leg.data_2,&machine_leg.arg);
                         break;
-                    }else if(strcmp(asm_leg[i].instruction,"END")==0) {
+                    }else if(strcmp(asm_leg[i].instruction,"END")==0 || strcmp(asm_leg[i].instruction,"IFDELAY")==0){
                         machine_leg.data_1 = 0x00;
                         machine_leg.data_2 = 0x00;
                         machine_leg.arg = address();
@@ -223,7 +255,7 @@ uint32_t Compile_HEX(FILE *hex_file){
         printf("指令整合编译HEX:%08x\n",machine_HEX);
         fprintf(hex_file, "%08X\n", machine_HEX);
         char_pit=0;
-
+        asm_Additional_machine=0;
     }
     //fclose("F:\project\computer\c\LEG_Assembler\OUTPUT\main.hex");
 }

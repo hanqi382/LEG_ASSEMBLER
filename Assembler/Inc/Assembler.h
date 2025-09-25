@@ -34,5 +34,9 @@ typedef struct asm_instruction {
     unsigned char code_x; // 代码x部分
 } asm_instruction;
 
+typedef struct asm_Additional {
+    char *instruction; // 指令
+    unsigned char machine_code;
+}asm_Additional;
 
 #endif
