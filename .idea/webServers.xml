@@ -3,7 +3,7 @@
   <component name="WebServers">
     <option name="servers">
       <webServer id="d34016ed-5d8b-4d09-8be8-13395ee3aec4" name="LEG" url="http://localhost">
-        <fileTransfer rootFolder="/GIT浠撳簱" host="192.168.1.12" port="21" />
+        <fileTransfer rootFolder="/git" host="192.168.1.12" port="21" />
       </webServer>
     </option>
   </component>
