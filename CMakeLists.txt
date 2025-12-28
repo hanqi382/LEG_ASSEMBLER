@@ -9,4 +9,4 @@ include_directories(Assembler/Inc
 file(GLOB_RECURSE SOURCES "Assembler/*.*")#源文件
 
 
-add_executa ble(LEG Assembler main.c ${SOURCES})
+add_executable(LEG Assembler main.c ${SOURCES})
